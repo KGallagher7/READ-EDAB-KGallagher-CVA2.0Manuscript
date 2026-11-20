@@ -7,48 +7,6 @@ cva_summary <- read.csv(here::here('READ-EDAB-KGallagher-CVA2.0Manuscript/data',
 cva_summary <- cva_summary[cva_summary$CommonName != 'Softshell clam',]
 cva_summary$Name <- gsub(' ', '', cva_summary$CommonName)
 
-### set up variable dataframe to make pretty names - not exact MOM6 names to make sure they fit
-varDF <- data.frame(
-  Long.Name = c(
-    'Bottom Temperature',
-    'Bottom Oxygen',
-    'Bottom Salinity',
-    'Bottom Aragonite Solubility',
-    'Sea Surface Temperature',
-    'Sea Surface Salinity',
-    'Surface pH',
-    'Mixed layer depth',
-    'Diazotroph\nintegrated prim. prod.',
-    'Small phyto.\nintegrated prim. prod.',
-    'Medium phyto.\nintegrated prim. prod.',
-    'Large phyto.\nintegrated prim. prod.',
-    'Small zooplankton\nintegrated biomass',
-    'Medium zooplankton\nintegrated biomass',
-    'Large zooplankton\nintegrated biomass',
-    'Net primary production',
-    'Downward Flux of\nParticulate Organic Carbon'
-  ),
-  Short.Name = c(
-    'bottomT',
-    'bottomO2',
-    'bottomS',
-    'bottomArg',
-    'surfaceT',
-    'surfaceS',
-    'surfacepH',
-    'MLD',
-    'diazPP',
-    'smallPP',
-    'mediumPP',
-    'largePP',
-    'smallZoo',
-    'mediumZoo',
-    'largeZoo',
-    'intNPP',
-    'POC'
-  )
-)
-
 #variables to identify which forecast-hindcast combination to pull; will need to be updated on subsequent runs
 forecast_release = 'r20250925'
 forecast_init = 'i202501'
