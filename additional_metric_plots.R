@@ -30,6 +30,12 @@ cva2_summary$FunctionalGroup[cva2_summary$FunctionalGroup %in% c(
   "Pelagic Fish and Cephalopods/HMS"
 )] <- "Elasmobranchs/HMS"
 
+cva1_summary$FunctionalGroup[cva1_summary$FunctionalGroup %in% c(
+  "Elasmobranch", 
+  "Elasmobranch/HMS", 
+  "Pelagic Fish and Cephalopods/HMS"
+)] <- "Elasmobranchs/HMS"
+
 
 # Map each FunctionalGroup to a single superscript letter
 fg_letters <- c(
@@ -51,9 +57,9 @@ make_sup_labels <- function(names_vec, codes_vec) {
 tab <- table(cva2_summary$Directionality)
 
 #pdf(here::here('READ-EDAB-KGallagher-CVA2.0Manuscript/figures',"Figure7_Directionality.pdf"), width=16, height=8)
-png(here::here('READ-EDAB-KGallagher-CVA2.0Manuscript/figures',"Figure7_Directionality.png"), width=16, height=8, res = 300, units = 'in')
+png(here::here('READ-EDAB-KGallagher-CVA2.0Manuscript/figures',"Figure7_Directionality.png"), width=8, height=8, res = 300, units = 'in')
 
-par(mar=c(5,4.5,2,2),mfrow = c(1,2))
+par(mar=c(5,4.5,2,2),mfrow = c(1,1))
 bp <- barplot(tab[c(3,2,1)], 
               names = c( 'Positive', 'Neutral','Negative'), 
               col = c("#8CC63F", 'burlywood4' ,"#D32F2F"), 
@@ -94,8 +100,9 @@ legend("topleft",
        bty = "n",
        ncol = 2,
        cex = 0.95)
+dev.off()
 
-##change
+##change - bicolor plot
 ## Right Panel: 3x3 Transition Grid with Species Names
 plot(1, type = "n",
      xlim = c(-1.5, 1.5), ylim = c(-1.5, 1.5),
@@ -166,6 +173,91 @@ axis(2, at = c(-1, 0, 1), labels = c("Negative", "Neutral", "Positive"),
      tick = TRUE, las = 1, line = 0, cex.axis = 1.2)
 mtext("Previous Directional Effect", side = 2, line = 4.5, cex = 1.5)
 
+dev.off()
+
+##change - violins
+plot_split_violin <- function(y_left, y_right, group_left, group_right,
+                              ylab = "Score", ylabels, xlabels, offset = 0.06,
+                              col_left = "#4C72B0", col_right = "#DD8452",
+                              bar_left = "#1F3B66", bar_right = "#8C4319",
+                              jit_min = 0.04, jit_max = 0.22, y_jit = 0) {
+  
+  # 1. Draw split violins WITHOUT default overlapping bars/medians
+  vioplot(
+    y_left ~ group_left,
+    col = col_left, side = "left", drawRect = FALSE,
+    xlab = "Functional Group", ylab = '', las = 1, ylim = c(-1, 1), yaxt = "n",
+    names = xlabels
+  )
+  axis(2, at = -1:1, labels = ylabels, las = 1)
+  mtext(ylab, side = 2, line = 4.8)
+  
+  vioplot(
+    y_right ~ group_right,
+    col = col_right, side = "right", drawRect = FALSE, add = TRUE
+  )
+  
+  # 2. Overlay one-sided jittered raw data points
+  set.seed(123) # Keeps jitter reproducible across exports
+  
+  x_raw_left  <- as.numeric(factor(group_left))  - runif(length(y_left),  jit_min, jit_max)
+  x_raw_right <- as.numeric(factor(group_right)) + runif(length(y_right), jit_min, jit_max)
+  
+  points(
+    x = x_raw_left,
+    y = y_left + runif(length(y_left), -y_jit, y_jit),
+    pch = 16, cex = 1, col = adjustcolor(bar_left, alpha.f = 0.45)
+  )
+  points(
+    x = x_raw_right,
+    y = y_right + runif(length(y_right), -y_jit, y_jit),
+    pch = 16, cex = 1, col = adjustcolor(bar_right, alpha.f = 0.45)
+  )
+  
+  # 3. Compute quantiles (25%, 50%, 75%) for both sides
+  q_left  <- tapply(y_left,  group_left,  quantile, probs = c(0.25, 0.5, 0.75), na.rm = TRUE)
+  q_right <- tapply(y_right, group_right, quantile, probs = c(0.25, 0.5, 0.75), na.rm = TRUE)
+  
+  x_pos <- seq_along(q_left)
+  
+  # 4. Draw offset IQR bars on top
+  segments(
+    x0 = x_pos - offset, y0 = sapply(q_left, `[`, 1),
+    x1 = x_pos - offset, y1 = sapply(q_left, `[`, 3),
+    col = bar_left, lwd = 3.5
+  )
+  segments(
+    x0 = x_pos + offset, y0 = sapply(q_right, `[`, 1),
+    x1 = x_pos + offset, y1 = sapply(q_right, `[`, 3),
+    col = bar_right, lwd = 3.5
+  )
+  
+  # 5. Draw offset median points on top
+  points(
+    x = x_pos - offset, y = sapply(q_left, `[`, 2),
+    pch = 24, bg = "white", col = bar_left, cex = 1.5, lwd = 2
+  )
+  points(
+    x = x_pos + offset, y = sapply(q_right, `[`, 2),
+    pch = 21, bg = "white", col = bar_right, cex = 1.5, lwd = 2
+  )
+}
+
+#pdf(here::here('READ-EDAB-KGallagher-CVA2.0Manuscript/figures',"Figure5_ChangeViolins.pdf"), width=8, height=11)
+png(here::here('READ-EDAB-KGallagher-CVA2.0Manuscript/figures',"Figure7_ChangeDirectionality.png"), width=11, height=8, res = 300, units = 'in')
+#tiff(here::here('READ-EDAB-KGallagher-CVA2.0Manuscript/figures',"Figure5_ChangeViolins.png"), width=8, height=11, res = 300, units = 'in', pointsize = 10,compression = "lzw")
+
+par(mar=c(5,6.5,2,2))
+# 1. Vulnerability
+plot_split_violin(
+  y_left = cva2_summary$Directionality, group_left = cva2_summary$FunctionalGroup,
+  y_right = cva1_summary$Directionality,    group_right = cva1_summary$FunctionalGroup,
+  ylab = "Directionality", ylabels = c("Negative", "Neutral", "Positive"),
+  xlabels = c("Benthic Invertebrates", "Coastal Fish", "Elasmobranchs & HMS", 'Groundfish', "Pelagic Fish & Cephalopods")
+)
+abline(h = 0, lty = 2)
+legend('topleft', bty = 'n', fill = c("#4C72B0","#DD8452"),
+       legend = c("2025-2035", "2006-2055"))
 dev.off()
 
 
